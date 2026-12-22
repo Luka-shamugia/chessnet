@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   BOT_LEVEL_MAX,
   BOT_LEVEL_MIN,
@@ -15,11 +16,7 @@ export interface PlaySetupProps {
   onStart: () => void;
 }
 
-const COLOR_OPTIONS: { value: PlayerColorChoice; label: string }[] = [
-  { value: "white", label: "White" },
-  { value: "random", label: "Random" },
-  { value: "black", label: "Black" },
-];
+const COLOR_OPTIONS: PlayerColorChoice[] = ["white", "random", "black"];
 
 export function PlaySetup({
   colorChoice,
@@ -28,28 +25,29 @@ export function PlaySetup({
   onChangeLevel,
   onStart,
 }: PlaySetupProps) {
+  const t = useTranslations("Play");
   const config = getBotLevelConfig(level);
 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1.5">
-        <span className="text-xs font-medium opacity-80">Play as</span>
+        <span className="text-xs font-medium opacity-80">{t("playAs")}</span>
         <div className="grid grid-cols-3 gap-1.5">
           {COLOR_OPTIONS.map((option) => {
-            const active = colorChoice === option.value;
+            const active = colorChoice === option;
             return (
               <button
-                key={option.value}
+                key={option}
                 type="button"
                 aria-pressed={active}
-                onClick={() => onChangeColor(option.value)}
+                onClick={() => onChangeColor(option)}
                 className={`rounded border px-2 py-1.5 text-xs font-medium ${
                   active
                     ? "border-neutral-900 bg-neutral-900 text-white"
                     : "hover:bg-neutral-100"
                 }`}
               >
-                {option.label}
+                {t(`colors.${option}`)}
               </button>
             );
           })}
@@ -59,10 +57,13 @@ export function PlaySetup({
       <div className="flex flex-col gap-1.5">
         <div className="flex items-center justify-between text-xs">
           <label htmlFor="bot-level-slider" className="font-medium opacity-80">
-            Stockfish Strength
+            {t("stockfishStrength")}
           </label>
           <span className="tabular-nums font-semibold">
-            Level {config.level} · {config.label}
+            {t("levelSummary", {
+              level: config.level,
+              tier: t(`tiers.${config.tier}`),
+            })}
           </span>
         </div>
         <input
@@ -76,9 +77,9 @@ export function PlaySetup({
           className="w-full"
         />
         <div className="flex justify-between text-[11px] tabular-nums opacity-60">
-          <span>0 (Beginner)</span>
-          <span>10</span>
-          <span>20 (GM)</span>
+          <span>{t("sliderMin")}</span>
+          <span>{t("sliderMid")}</span>
+          <span>{t("sliderMax")}</span>
         </div>
       </div>
 
@@ -87,7 +88,7 @@ export function PlaySetup({
         onClick={onStart}
         className="w-full rounded border border-neutral-900 bg-neutral-900 px-3 py-2 text-xs font-semibold text-white hover:bg-neutral-800"
       >
-        Start Game
+        {t("startGame")}
       </button>
     </div>
   );

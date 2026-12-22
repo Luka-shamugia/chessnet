@@ -1,0 +1,124 @@
+{
+  "Navbar": {
+    "analysis": "Analysis",
+    "play": "Play",
+    "puzzles": "Puzzles",
+    "trainers": "Trainers",
+    "coaches": "Coaches",
+    "switchToGeorgian": "Switch to Georgian",
+    "switchToEnglish": "Switch to English",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "switchToLightTheme": "Switch to light theme",
+    "switchToDarkTheme": "Switch to dark theme"
+  },
+  "EvalBar": {
+    "evaluation": "Evaluation {score}"
+  },
+  "Analysis": {
+    "evalLabel": "Eval:",
+    "depth": "d{depth}",
+    "bestLabel": "Best:",
+    "flip": "Flip",
+    "reset": "Reset"
+  },
+  "Import": {
+    "fenLabel": "FEN",
+    "loadFen": "Load FEN",
+    "pgnLabel": "PGN",
+    "pgnPlaceholder": "Paste PGN here (e.g. 1. e4 e5 2. Nf3 Nc6)",
+    "loadPgn": "Load PGN",
+    "copyPgn": "Copy PGN",
+    "copied": "Copied!",
+    "copyFailed": "Copy failed",
+    "errors": {
+      "empty_fen": "FEN is empty.",
+      "invalid_fen": "Invalid FEN.",
+      "empty_pgn": "PGN is empty.",
+      "invalid_pgn": "Invalid PGN."
+    }
+  },
+  "MoveHistory": {
+    "start": "Start",
+    "previousMove": "Previous move",
+    "nextMove": "Next move",
+    "latestMove": "Latest move",
+    "ply": "Ply {current}/{total}",
+    "moves": "Moves",
+    "noMovesYet": "No moves yet"
+  },
+  "Tablebase": {
+    "title": "Syzygy Tablebase",
+    "pieceCount": "{count, plural, one {# piece} other {# pieces}}",
+    "ineligible": {
+      "too-many-pieces": "Available when 7 or fewer pieces remain.",
+      "castling-rights": "Clear castling rights to query tablebase.",
+      "invalid": "Position not eligible for tablebase."
+    },
+    "loading": "Querying Lichess tablebase...",
+    "unavailable": "Tablebase unavailable for this position.",
+    "noLegalMoves": "No legal moves.",
+    "checkmated": "Checkmated",
+    "insufficientMaterial": "Insufficient material",
+    "categories": {
+      "win": "Win",
+      "maybe-win": "Maybe win",
+      "cursed-win": "Cursed win",
+      "draw": "Draw",
+      "blessed-loss": "Blessed loss",
+      "maybe-loss": "Maybe loss",
+      "loss": "Loss",
+      "unknown": "Unknown",
+      "checkmate": "Checkmate",
+      "stalemate": "Stalemate"
+    }
+  },
+  "Play": {
+    "title": "Play vs. Computer",
+    "playAs": "Play as",
+    "colors": {
+      "white": "White",
+      "random": "Random",
+      "black": "Black"
+    },
+    "stockfishStrength": "Stockfish Strength",
+    "levelSummary": "Level {level} · {tier}",
+    "botBadge": "Lvl {level} ({tier}) · {color}",
+    "tiers": {
+      "beginner": "Beginner",
+      "casual": "Casual",
+      "intermediate": "Intermediate",
+      "advanced": "Advanced",
+      "master": "Master",
+      "grandmaster": "Grandmaster"
+    },
+    "sliderMin": "0 (Beginner)",
+    "sliderMid": "10",
+    "sliderMax": "20 (GM)",
+    "startGame": "Start Game",
+    "status": {
+      "chooseSetup": "Choose your color and difficulty to start.",
+      "resignedWhite": "White resigned — Black wins",
+      "resignedBlack": "Black resigned — White wins",
+      "checkmateWhite": "Checkmate — White wins",
+      "checkmateBlack": "Checkmate — Black wins",
+      "stalemate": "Draw — Stalemate",
+      "threefold": "Draw — Threefold repetition",
+      "fiftyMove": "Draw — 50-move rule",
+      "insufficient": "Draw — Insufficient material",
+      "draw": "Draw",
+      "reviewingHistory": "Reviewing history — jump to latest move to continue.",
+      "botThinking": "Stockfish is thinking...",
+      "yourTurn": "Your turn"
+    },
+    "errors": {
+      "no_legal_move": "Engine could not find a legal move."
+    },
+    "flip": "Flip",
+    "takeback": "Takeback",
+    "resign": "Resign",
+    "backToLive": "Back to live",
+    "rematch": "Rematch",
+    "newSetup": "New Setup"
+  }
+}

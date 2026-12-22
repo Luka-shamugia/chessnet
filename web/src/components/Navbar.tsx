@@ -1,29 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-
-type Locale = "en" | "ka";
+import { useLocale, useTranslations } from "next-intl";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
 
 type NavKey = "analysis" | "play" | "puzzles" | "trainers" | "coaches";
-
-const LABELS: Record<Locale, Record<NavKey, string>> = {
-  en: {
-    analysis: "Analysis",
-    play: "Play",
-    puzzles: "Puzzles",
-    trainers: "Trainers",
-    coaches: "Coaches",
-  },
-  ka: {
-    analysis: "ანალიზი",
-    play: "თამაში",
-    puzzles: "ამოცანები",
-    trainers: "ვარჯიში",
-    coaches: "მწვრთნელები",
-  },
-};
 
 const NAV_ITEMS: { key: NavKey; href: string }[] = [
   { key: "analysis", href: "/" },
@@ -34,11 +15,17 @@ const NAV_ITEMS: { key: NavKey; href: string }[] = [
 ];
 
 export function Navbar() {
+  const t = useTranslations("Navbar");
+  const locale = useLocale();
   const pathname = usePathname();
-  const [locale, setLocale] = useState<Locale>("en");
+  const router = useRouter();
   const [dark, setDark] = useState(true);
 
-  const t = LABELS[locale];
+  const nextLocale = locale === "en" ? "ka" : "en";
+
+  const toggleLocale = () => {
+    router.replace(pathname, { locale: nextLocale, scroll: false });
+  };
 
   const toggleTheme = () => {
     const next = !dark;
@@ -47,12 +34,15 @@ export function Navbar() {
   };
 
   return (
-    <header className="flex items-center justify-between border-b px-4 py-2.5">
-      <div className="flex items-center gap-6">
-        <Link href="/" className="font-semibold tracking-tight">
+    <header className="flex h-12 w-full items-center justify-between gap-4 border-b px-4">
+      <div className="flex min-w-0 items-center gap-6">
+        <Link
+          href="/"
+          className="shrink-0 whitespace-nowrap font-semibold tracking-tight"
+        >
           ChessNet
         </Link>
-        <nav className="flex items-center gap-4 text-sm">
+        <nav className="flex min-w-0 items-center gap-4 overflow-x-auto text-sm">
           {NAV_ITEMS.map((item) => {
             const isActive =
               item.href === "/"
@@ -66,31 +56,37 @@ export function Navbar() {
                 aria-current={isActive ? "page" : undefined}
                 className={
                   isActive
-                    ? "font-semibold underline underline-offset-4"
-                    : "opacity-75 hover:opacity-100"
+                    ? "shrink-0 whitespace-nowrap font-semibold underline underline-offset-4"
+                    : "shrink-0 whitespace-nowrap opacity-75 hover:opacity-100"
                 }
               >
-                {t[item.key]}
+                {t(item.key)}
               </Link>
             );
           })}
         </nav>
       </div>
 
-      <div className="flex items-center gap-2 text-xs">
+      <div className="flex shrink-0 items-center gap-2 text-xs">
         <button
           type="button"
-          onClick={() => setLocale(locale === "en" ? "ka" : "en")}
-          className="rounded border px-2 py-1"
+          onClick={toggleLocale}
+          aria-label={
+            locale === "en" ? t("switchToGeorgian") : t("switchToEnglish")
+          }
+          className="shrink-0 whitespace-nowrap rounded border px-2 py-1"
         >
           {locale === "en" ? "ქარ" : "EN"}
         </button>
         <button
           type="button"
           onClick={toggleTheme}
-          className="rounded border px-2 py-1"
+          aria-label={
+            dark ? t("switchToLightTheme") : t("switchToDarkTheme")
+          }
+          className="shrink-0 whitespace-nowrap rounded border px-2 py-1"
         >
-          {dark ? "Light" : "Dark"}
+          {dark ? t("themeLight") : t("themeDark")}
         </button>
       </div>
     </header>

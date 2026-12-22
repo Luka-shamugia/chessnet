@@ -14,13 +14,15 @@ export interface UseStockfishPlayerOptions {
   onMove: (uci: string) => void;
 }
 
+export type EnginePlayerErrorCode = "no_legal_move";
+
 export interface UseStockfishPlayerResult {
-  error: string | null;
+  error: EnginePlayerErrorCode | null;
 }
 
 interface ErrorSnapshot {
   requestKey: string;
-  message: string;
+  code: EnginePlayerErrorCode;
 }
 
 export function useStockfishPlayer({
@@ -85,7 +87,7 @@ export function useStockfishPlayer({
         if (!bestMove) {
           setErrorSnapshot({
             requestKey,
-            message: "Engine could not find a legal move.",
+            code: "no_legal_move",
           });
           return;
         }
@@ -114,6 +116,6 @@ export function useStockfishPlayer({
 
   return {
     error:
-      errorSnapshot?.requestKey === requestKey ? errorSnapshot.message : null,
+      errorSnapshot?.requestKey === requestKey ? errorSnapshot.code : null,
   };
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { TablebaseState } from "@/hooks/useTablebase";
 import {
   invertCategory,
@@ -14,19 +15,6 @@ export interface TablebasePanelProps {
 }
 
 const MAX_VISIBLE_MOVES = 8;
-
-const CATEGORY_LABELS: Record<TablebaseCategory, string> = {
-  win: "Win",
-  "maybe-win": "Maybe win",
-  "cursed-win": "Cursed win",
-  draw: "Draw",
-  "blessed-loss": "Blessed loss",
-  "maybe-loss": "Maybe loss",
-  loss: "Loss",
-  unknown: "Unknown",
-  checkmate: "Checkmate",
-  stalemate: "Stalemate",
-};
 
 function categoryColor(category: TablebaseCategory): string {
   switch (category) {
@@ -50,51 +38,52 @@ function formatDistance(dtm: number | null, dtz: number | null): string {
   return parts.join(" · ");
 }
 
-function getMoveSummary(move: TablebaseMove): {
+function getMoveSummary(
+  move: TablebaseMove,
+  t: ReturnType<typeof useTranslations<"Tablebase">>,
+): {
   label: string;
   color: string;
 } {
-  if (move.checkmate) return { label: "Checkmate", color: "text-emerald-700" };
-  if (move.stalemate) return { label: "Stalemate", color: "text-neutral-600" };
+  if (move.checkmate) {
+    return { label: t("categories.checkmate"), color: "text-emerald-700" };
+  }
+  if (move.stalemate) {
+    return { label: t("categories.stalemate"), color: "text-neutral-600" };
+  }
   if (move.insufficient_material) {
-    return { label: "Draw", color: "text-neutral-600" };
+    return { label: t("categories.draw"), color: "text-neutral-600" };
   }
   const cat = invertCategory(move.category);
-  return { label: CATEGORY_LABELS[cat], color: categoryColor(cat) };
+  return { label: t(`categories.${cat}`), color: categoryColor(cat) };
 }
 
-function getPositionSummary(result: TablebaseResult): {
+function getPositionSummary(
+  result: TablebaseResult,
+  t: ReturnType<typeof useTranslations<"Tablebase">>,
+): {
   label: string;
   color: string;
 } {
-  if (result.checkmate) return { label: "Checkmated", color: "text-red-700" };
-  if (result.stalemate)
-    return { label: "Stalemate", color: "text-neutral-600" };
+  if (result.checkmate) {
+    return { label: t("checkmated"), color: "text-red-700" };
+  }
+  if (result.stalemate) {
+    return { label: t("categories.stalemate"), color: "text-neutral-600" };
+  }
   if (result.insufficient_material) {
-    return { label: "Insufficient material", color: "text-neutral-600" };
+    return { label: t("insufficientMaterial"), color: "text-neutral-600" };
   }
   return {
-    label: CATEGORY_LABELS[result.category],
+    label: t(`categories.${result.category}`),
     color: categoryColor(result.category),
   };
 }
 
-function getIneligibleMessage(
-  reason: "too-many-pieces" | "castling-rights" | "invalid",
-): string {
-  switch (reason) {
-    case "too-many-pieces":
-      return "Available when 7 or fewer pieces remain.";
-    case "castling-rights":
-      return "Clear castling rights to query tablebase.";
-    case "invalid":
-      return "Position not eligible for tablebase.";
-  }
-}
-
 export function TablebasePanel({ state, onSelectMove }: TablebasePanelProps) {
+  const t = useTranslations("Tablebase");
   const summary =
-    state.status === "ready" ? getPositionSummary(state.data) : null;
+    state.status === "ready" ? getPositionSummary(state.data, t) : null;
   const distance =
     state.status === "ready"
       ? formatDistance(state.data.dtm, state.data.dtz)
@@ -103,21 +92,23 @@ export function TablebasePanel({ state, onSelectMove }: TablebasePanelProps) {
   return (
     <div className="rounded border p-2 text-xs">
       <div className="mb-1 flex items-center justify-between">
-        <span className="font-medium">Syzygy Tablebase</span>
-        <span className="tabular-nums opacity-60">{state.pieces} pieces</span>
+        <span className="font-medium">{t("title")}</span>
+        <span className="tabular-nums opacity-60">
+          {t("pieceCount", { count: state.pieces })}
+        </span>
       </div>
 
       <div className="h-44 overflow-auto">
         {state.status === "ineligible" && (
-          <p className="opacity-60">{getIneligibleMessage(state.reason)}</p>
+          <p className="opacity-60">{t(`ineligible.${state.reason}`)}</p>
         )}
 
         {state.status === "loading" && (
-          <p className="opacity-60">Querying Lichess tablebase...</p>
+          <p className="opacity-60">{t("loading")}</p>
         )}
 
         {state.status === "unavailable" && (
-          <p className="opacity-60">Tablebase unavailable for this position.</p>
+          <p className="opacity-60">{t("unavailable")}</p>
         )}
 
         {state.status === "ready" && summary && (
@@ -128,11 +119,11 @@ export function TablebasePanel({ state, onSelectMove }: TablebasePanelProps) {
             </div>
 
             {state.data.moves.length === 0 ? (
-              <p className="opacity-60">No legal moves.</p>
+              <p className="opacity-60">{t("noLegalMoves")}</p>
             ) : (
               <div className="flex flex-col gap-1">
                 {state.data.moves.slice(0, MAX_VISIBLE_MOVES).map((move) => {
-                  const moveSummary = getMoveSummary(move);
+                  const moveSummary = getMoveSummary(move, t);
                   const moveDistance =
                     move.dtm !== null
                       ? `DTM ${Math.abs(move.dtm)}`

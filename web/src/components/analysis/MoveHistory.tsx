@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { formatMovePrefix } from "@/lib/chess/board";
 import type { MoveEntry } from "@/lib/chess/pgn";
 
@@ -16,6 +17,7 @@ export function MoveHistory({
   currentPly,
   onSelectPly,
 }: MoveHistoryProps) {
+  const t = useTranslations("MoveHistory");
   const atStart = currentPly === 0;
   const atEnd = currentPly >= moves.length;
 
@@ -26,7 +28,8 @@ export function MoveHistory({
           type="button"
           onClick={() => onSelectPly(0)}
           disabled={atStart}
-          aria-label="Start"
+          aria-label={t("start")}
+          title={t("start")}
           className="rounded border px-2 py-1 text-xs disabled:opacity-40"
         >
           |&lt;
@@ -35,7 +38,8 @@ export function MoveHistory({
           type="button"
           onClick={() => onSelectPly(currentPly - 1)}
           disabled={atStart}
-          aria-label="Previous move"
+          aria-label={t("previousMove")}
+          title={t("previousMove")}
           className="rounded border px-2 py-1 text-xs disabled:opacity-40"
         >
           &lt;
@@ -44,7 +48,8 @@ export function MoveHistory({
           type="button"
           onClick={() => onSelectPly(currentPly + 1)}
           disabled={atEnd}
-          aria-label="Next move"
+          aria-label={t("nextMove")}
+          title={t("nextMove")}
           className="rounded border px-2 py-1 text-xs disabled:opacity-40"
         >
           &gt;
@@ -53,20 +58,21 @@ export function MoveHistory({
           type="button"
           onClick={() => onSelectPly(moves.length)}
           disabled={atEnd}
-          aria-label="Latest move"
+          aria-label={t("latestMove")}
+          title={t("latestMove")}
           className="rounded border px-2 py-1 text-xs disabled:opacity-40"
         >
           &gt;|
         </button>
         <span className="ml-auto text-xs tabular-nums opacity-70">
-          Ply {currentPly}/{moves.length}
+          {t("ply", { current: currentPly, total: moves.length })}
         </span>
       </div>
 
       <div className="h-32 overflow-auto rounded border p-2 text-xs">
-        <div className="mb-1 font-medium">Moves</div>
+        <div className="mb-1 font-medium">{t("moves")}</div>
         {moves.length === 0 ? (
-          <span className="opacity-60">No moves yet</span>
+          <span className="opacity-60">{t("noMovesYet")}</span>
         ) : (
           <div className="flex flex-wrap gap-x-1 gap-y-1">
             {moves.map((entry, idx) => {

@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useTranslations } from "next-intl";
+import type { ImportErrorCode } from "@/lib/chess/pgn";
 
 type CopyStatus = "idle" | "copied" | "failed";
 
@@ -11,7 +13,7 @@ interface FenDraft {
 
 export interface ImportPanelProps {
   currentFen: string;
-  error: string | null;
+  error: ImportErrorCode | null;
   onLoadFen: (fen: string) => boolean;
   onLoadPgn: (pgn: string) => boolean;
   onGetPgn: () => string;
@@ -26,6 +28,7 @@ export function ImportPanel({
   onGetPgn,
   onClearError,
 }: ImportPanelProps) {
+  const t = useTranslations("Import");
   const [fenDraft, setFenDraft] = useState<FenDraft | null>(null);
   const [pgnInput, setPgnInput] = useState("");
   const [copyStatus, setCopyStatus] = useState<CopyStatus>("idle");
@@ -69,10 +72,10 @@ export function ImportPanel({
 
   const copyLabel =
     copyStatus === "copied"
-      ? "Copied!"
+      ? t("copied")
       : copyStatus === "failed"
-        ? "Copy failed"
-        : "Copy PGN";
+        ? t("copyFailed")
+        : t("copyPgn");
 
   return (
     <div className="flex flex-col gap-2">
@@ -83,14 +86,14 @@ export function ImportPanel({
             setFenDraft({ baseFen: currentFen, value: e.target.value });
             if (error) onClearError();
           }}
-          aria-label="FEN"
+          aria-label={t("fenLabel")}
           className="min-w-0 flex-1 rounded border px-2 py-1 text-xs"
         />
         <button
           type="submit"
           className="shrink-0 rounded border px-3 py-1 text-xs"
         >
-          Load FEN
+          {t("loadFen")}
         </button>
       </form>
 
@@ -101,14 +104,14 @@ export function ImportPanel({
             setPgnInput(e.target.value);
             if (error) onClearError();
           }}
-          placeholder="Paste PGN here (e.g. 1. e4 e5 2. Nf3 Nc6)"
-          aria-label="PGN"
+          placeholder={t("pgnPlaceholder")}
+          aria-label={t("pgnLabel")}
           rows={3}
           className="w-full rounded border px-2 py-1 text-xs"
         />
         <div className="flex gap-2">
           <button type="submit" className="rounded border px-3 py-1 text-xs">
-            Load PGN
+            {t("loadPgn")}
           </button>
           <button
             type="button"
@@ -125,7 +128,7 @@ export function ImportPanel({
           role="alert"
           className="rounded border border-red-400/60 bg-red-50 px-2 py-1 text-xs text-red-700"
         >
-          {error}
+          {t(`errors.${error}`)}
         </p>
       )}
     </div>

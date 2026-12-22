@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import type { Color, Key } from "@lichess-org/chessground/types";
 import { MoveHistory } from "@/components/analysis/MoveHistory";
 import { ChessBoard } from "@/components/board/ChessBoard";
@@ -9,12 +10,96 @@ import { useChessGame } from "@/hooks/useChessGame";
 import { useStockfishPlayer } from "@/hooks/useStockfishPlayer";
 import {
   DEFAULT_BOT_LEVEL,
-  formatGameOutcome,
+  clampSkillLevel,
   getBotLevelConfig,
   getGameOutcome,
   resolvePlayerColor,
+  type GameOutcome,
   type PlayerColorChoice,
 } from "@/lib/chess/bot";
+import { STARTING_FEN, parsePgn, type MoveEntry } from "@/lib/chess/pgn";
+
+const PLAY_STORAGE_KEY = "chessnet:play:v1";
+
+interface SavedPlayState {
+  started: boolean;
+  pgn: string;
+  currentPly: number;
+  playerColor: Color;
+  level: number;
+  orientation: Color;
+  resignedBy: Color | null;
+  colorChoice: PlayerColorChoice;
+}
+
+function isColor(value: unknown): value is Color {
+  return value === "white" || value === "black";
+}
+
+function isColorChoice(value: unknown): value is PlayerColorChoice {
+  return value === "white" || value === "black" || value === "random";
+}
+
+function readPlayState(): SavedPlayState | null {
+  try {
+    const raw = window.sessionStorage.getItem(PLAY_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") return null;
+    const data = parsed as Record<string, unknown>;
+    if (data.started !== true) return null;
+
+    const playerColor: Color = isColor(data.playerColor)
+      ? data.playerColor
+      : "white";
+    const orientation: Color = isColor(data.orientation)
+      ? data.orientation
+      : playerColor;
+    const level = clampSkillLevel(
+      typeof data.level === "number" ? data.level : DEFAULT_BOT_LEVEL,
+    );
+    const pgn = typeof data.pgn === "string" ? data.pgn : "";
+    const currentPly =
+      typeof data.currentPly === "number" && Number.isFinite(data.currentPly)
+        ? Math.floor(data.currentPly)
+        : 0;
+    const resignedBy: Color | null = isColor(data.resignedBy)
+      ? data.resignedBy
+      : null;
+    const colorChoice: PlayerColorChoice = isColorChoice(data.colorChoice)
+      ? data.colorChoice
+      : playerColor;
+
+    return {
+      started: true,
+      pgn,
+      currentPly,
+      playerColor,
+      level,
+      orientation,
+      resignedBy,
+      colorChoice,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function writePlayState(state: SavedPlayState): void {
+  try {
+    window.sessionStorage.setItem(PLAY_STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // Ignore storage quota or access errors.
+  }
+}
+
+function clearPlayState(): void {
+  try {
+    window.sessionStorage.removeItem(PLAY_STORAGE_KEY);
+  } catch {
+    // Ignore storage access errors.
+  }
+}
 
 interface PlaySession {
   id: number;
@@ -22,13 +107,40 @@ interface PlaySession {
   level: number;
 }
 
+function getOutcomeText(
+  outcome: GameOutcome,
+  t: ReturnType<typeof useTranslations<"Play">>,
+): string {
+  switch (outcome.status) {
+    case "playing":
+      return "";
+    case "checkmate":
+      return outcome.winner === "white"
+        ? t("status.checkmateWhite")
+        : t("status.checkmateBlack");
+    case "stalemate":
+      return t("status.stalemate");
+    case "threefold":
+      return t("status.threefold");
+    case "fifty-move":
+      return t("status.fiftyMove");
+    case "insufficient":
+      return t("status.insufficient");
+    case "draw":
+      return t("status.draw");
+  }
+}
+
 export function PlayVsComputer() {
+  const t = useTranslations("Play");
   const [colorChoice, setColorChoice] = useState<PlayerColorChoice>("white");
   const [level, setLevel] = useState<number>(DEFAULT_BOT_LEVEL);
   const [session, setSession] = useState<PlaySession | null>(null);
   const [orientation, setOrientation] = useState<Color>("white");
   const [resignedBy, setResignedBy] = useState<Color | null>(null);
   const [takebackCount, setTakebackCount] = useState(0);
+  const [isRestored, setIsRestored] = useState(false);
+  const hasRestoredRef = useRef(false);
 
   const {
     initialFen,
@@ -44,7 +156,75 @@ export function PlayVsComputer() {
     goToPly,
     truncateToPly,
     reset,
+    getPgn,
+    restoreState,
   } = useChessGame();
+
+  useEffect(() => {
+    if (!hasRestoredRef.current) return;
+
+    if (!session) {
+      clearPlayState();
+      return;
+    }
+
+    writePlayState({
+      started: true,
+      pgn: getPgn(),
+      currentPly,
+      playerColor: session.playerColor,
+      level: session.level,
+      orientation,
+      resignedBy,
+      colorChoice,
+    });
+  }, [session, moves, currentPly, orientation, resignedBy, colorChoice, getPgn]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    queueMicrotask(() => {
+      if (cancelled) return;
+
+      const saved = readPlayState();
+      if (saved) {
+        let nextInitialFen = STARTING_FEN;
+        let nextMoves: MoveEntry[] = [];
+
+        if (saved.pgn.trim()) {
+          const parsedPgn = parsePgn(saved.pgn);
+          if (parsedPgn.ok) {
+            nextInitialFen = parsedPgn.data.initialFen;
+            nextMoves = parsedPgn.data.moves;
+          }
+        }
+
+        restoreState({
+          initialFen: nextInitialFen,
+          moves: nextMoves,
+          ply: saved.pgn.trim() ? saved.currentPly : 0,
+        });
+        setColorChoice(saved.colorChoice);
+        setLevel(saved.level);
+        setOrientation(saved.orientation);
+        setResignedBy(saved.resignedBy);
+        setTakebackCount(0);
+        setSession({
+          id: 1,
+          playerColor: saved.playerColor,
+          level: saved.level,
+        });
+      }
+
+      hasRestoredRef.current = true;
+      setIsRestored(true);
+    });
+
+    return () => {
+      cancelled = true;
+      hasRestoredRef.current = false;
+    };
+  }, [restoreState]);
 
   const outcome = useMemo(
     () => getGameOutcome(initialFen, moves, moves.length),
@@ -88,6 +268,7 @@ export function PlayVsComputer() {
 
   const startNewGame = () => {
     const resolvedColor = resolvePlayerColor(colorChoice);
+    clearPlayState();
     reset();
     setResignedBy(null);
     setTakebackCount(0);
@@ -100,6 +281,7 @@ export function PlayVsComputer() {
   };
 
   const handleChangeSetup = () => {
+    clearPlayState();
     reset();
     setResignedBy(null);
     setTakebackCount(0);
@@ -133,42 +315,54 @@ export function PlayVsComputer() {
   const botConfig = session ? getBotLevelConfig(session.level) : null;
 
   const statusText = (() => {
-    if (!session) return "Choose your color and difficulty to start.";
+    if (!session) return t("status.chooseSetup");
     if (resignedBy) {
-      const winner = resignedBy === "white" ? "Black" : "White";
-      return `${resignedBy === "white" ? "White" : "Black"} resigned — ${winner} wins`;
+      return resignedBy === "white"
+        ? t("status.resignedWhite")
+        : t("status.resignedBlack");
     }
-    if (outcome.status !== "playing") return formatGameOutcome(outcome);
+    if (outcome.status !== "playing") return getOutcomeText(outcome, t);
     if (isViewingHistory) {
-      return "Reviewing history — jump to latest move to continue.";
+      return t("status.reviewingHistory");
     }
-    if (isBotTurn) return "Stockfish is thinking...";
-    return "Your turn";
+    if (isBotTurn) return t("status.botThinking");
+    return t("status.yourTurn");
   })();
 
   return (
     <section className="mx-auto grid max-w-5xl items-start gap-4 p-4 md:grid-cols-[minmax(0,560px)_1fr]">
       <div className="self-start">
-        <ChessBoard
-          fen={currentFen}
-          orientation={orientation}
-          turnColor={turnColor}
-          lastMove={lastMove}
-          dests={dests}
-          check={checkColor}
-          movableColor={session ? session.playerColor : "both"}
-          viewOnly={!canPlayerMove}
-          onMove={handlePlayerMove}
-        />
+        {isRestored ? (
+          <ChessBoard
+            key={session?.id ?? 0}
+            fen={currentFen}
+            orientation={orientation}
+            turnColor={turnColor}
+            lastMove={lastMove}
+            dests={dests}
+            check={checkColor}
+            movableColor={session ? session.playerColor : "both"}
+            viewOnly={!canPlayerMove}
+            onMove={handlePlayerMove}
+          />
+        ) : (
+          <div
+            className="relative aspect-square w-full self-start rounded bg-surface"
+            aria-hidden="true"
+          />
+        )}
       </div>
 
       <aside className="flex min-w-0 flex-col gap-3 rounded border p-3 text-sm">
-        <div className="flex items-center justify-between border-b pb-2">
-          <strong className="text-sm">Play vs. Computer</strong>
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-b pb-2">
+          <strong className="text-sm">{t("title")}</strong>
           {botConfig && session && (
             <span className="text-xs tabular-nums opacity-70">
-              Lvl {botConfig.level} ({botConfig.label}) ·{" "}
-              {session.playerColor === "white" ? "White" : "Black"}
+              {t("botBadge", {
+                level: botConfig.level,
+                tier: t(`tiers.${botConfig.tier}`),
+                color: t(`colors.${session.playerColor}`),
+              })}
             </span>
           )}
         </div>
@@ -182,7 +376,7 @@ export function PlayVsComputer() {
             role="alert"
             className="rounded border border-red-400/60 bg-red-50 px-2 py-1 text-xs text-red-700"
           >
-            {engineError}
+            {t(`errors.${engineError}`)}
           </p>
         )}
 
@@ -202,7 +396,7 @@ export function PlayVsComputer() {
                 onClick={handleFlip}
                 className="rounded border px-3 py-1 text-xs"
               >
-                Flip
+                {t("flip")}
               </button>
               <button
                 type="button"
@@ -210,7 +404,7 @@ export function PlayVsComputer() {
                 disabled={!canTakeback}
                 className="rounded border px-3 py-1 text-xs disabled:opacity-40"
               >
-                Takeback
+                {t("takeback")}
               </button>
               <button
                 type="button"
@@ -218,7 +412,7 @@ export function PlayVsComputer() {
                 disabled={isFinished}
                 className="rounded border px-3 py-1 text-xs disabled:opacity-40"
               >
-                Resign
+                {t("resign")}
               </button>
               {isViewingHistory && !isFinished && (
                 <button
@@ -226,7 +420,7 @@ export function PlayVsComputer() {
                   onClick={() => goToPly(moves.length)}
                   className="rounded border border-neutral-900 bg-neutral-900 px-3 py-1 text-xs text-white"
                 >
-                  Back to live
+                  {t("backToLive")}
                 </button>
               )}
             </div>
@@ -244,14 +438,14 @@ export function PlayVsComputer() {
                 onClick={startNewGame}
                 className="flex-1 rounded border border-neutral-900 bg-neutral-900 px-3 py-1.5 text-xs font-medium text-white"
               >
-                Rematch
+                {t("rematch")}
               </button>
               <button
                 type="button"
                 onClick={handleChangeSetup}
                 className="flex-1 rounded border px-3 py-1.5 text-xs"
               >
-                New Setup
+                {t("newSetup")}
               </button>
             </div>
           </>

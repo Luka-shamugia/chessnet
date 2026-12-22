@@ -9,6 +9,7 @@ import {
   exportPgn,
   parseFen,
   parsePgn,
+  type ImportErrorCode,
   type MoveEntry,
 } from "@/lib/chess/pgn";
 
@@ -32,7 +33,7 @@ export function useChessGame(options: UseChessGameOptions = {}) {
     moves: [],
     ply: 0,
   }));
-  const [importError, setImportError] = useState<string | null>(null);
+  const [importError, setImportError] = useState<ImportErrorCode | null>(null);
 
   const gameRef = useRef<GameState>(game);
 
@@ -187,6 +188,19 @@ export function useChessGame(options: UseChessGameOptions = {}) {
 
   const clearError = useCallback(() => setImportError(null), []);
 
+  const restoreState = useCallback(
+    (next: { initialFen: string; moves: MoveEntry[]; ply: number }) => {
+      const clamped = Math.max(0, Math.min(next.ply, next.moves.length));
+      setImportError(null);
+      commit({
+        initialFen: next.initialFen,
+        moves: next.moves,
+        ply: clamped,
+      });
+    },
+    [commit],
+  );
+
   useEffect(() => {
     if (!enableKeyboard) return;
 
@@ -238,5 +252,6 @@ export function useChessGame(options: UseChessGameOptions = {}) {
     getPgn,
     clearError,
     truncateToPly,
+    restoreState,
   };
 }

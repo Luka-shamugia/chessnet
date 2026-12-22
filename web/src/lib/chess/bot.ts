@@ -8,8 +8,17 @@ export const DEFAULT_BOT_LEVEL = 5;
 
 export type PlayerColorChoice = Color | "random";
 
+export type BotTierKey =
+  | "beginner"
+  | "casual"
+  | "intermediate"
+  | "advanced"
+  | "master"
+  | "grandmaster";
+
 export interface BotLevelConfig {
   level: number;
+  tier: BotTierKey;
   label: string;
   skillLevel: number;
   depth: number;
@@ -30,6 +39,15 @@ export function clampSkillLevel(level: number): number {
     Number.isFinite(level) ? level : DEFAULT_BOT_LEVEL,
   );
   return Math.max(BOT_LEVEL_MIN, Math.min(BOT_LEVEL_MAX, rounded));
+}
+
+function getTierKey(level: number): BotTierKey {
+  if (level <= 2) return "beginner";
+  if (level <= 5) return "casual";
+  if (level <= 9) return "intermediate";
+  if (level <= 13) return "advanced";
+  if (level <= 17) return "master";
+  return "grandmaster";
 }
 
 function getTierLabel(level: number): string {
@@ -75,6 +93,7 @@ export function getBotLevelConfig(level: number): BotLevelConfig {
 
   return {
     level: skillLevel,
+    tier: getTierKey(skillLevel),
     label: getTierLabel(skillLevel),
     skillLevel,
     depth,

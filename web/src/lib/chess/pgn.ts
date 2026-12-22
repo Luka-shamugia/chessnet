@@ -14,9 +14,15 @@ export interface ParsedGame {
   pgn: string;
 }
 
+export type ImportErrorCode =
+  | "empty_fen"
+  | "invalid_fen"
+  | "empty_pgn"
+  | "invalid_pgn";
+
 export type ParseResult<T> =
   | { ok: true; data: T }
-  | { ok: false; error: string };
+  | { ok: false; error: ImportErrorCode };
 
 export const STARTING_FEN =
   "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
@@ -24,7 +30,7 @@ export const STARTING_FEN =
 export function parseFen(input: string): ParseResult<ParsedGame> {
   const trimmed = input.trim();
   if (!trimmed) {
-    return { ok: false, error: "FEN is empty." };
+    return { ok: false, error: "empty_fen" };
   }
 
   try {
@@ -37,10 +43,10 @@ export function parseFen(input: string): ParseResult<ParsedGame> {
         pgn: chess.pgn(),
       },
     };
-  } catch (err) {
+  } catch {
     return {
       ok: false,
-      error: err instanceof Error ? err.message : "Invalid FEN.",
+      error: "invalid_fen",
     };
   }
 }
@@ -48,7 +54,7 @@ export function parseFen(input: string): ParseResult<ParsedGame> {
 export function parsePgn(input: string): ParseResult<ParsedGame> {
   const trimmed = input.trim();
   if (!trimmed) {
-    return { ok: false, error: "PGN is empty." };
+    return { ok: false, error: "empty_pgn" };
   }
 
   try {
@@ -74,10 +80,10 @@ export function parsePgn(input: string): ParseResult<ParsedGame> {
         pgn: chess.pgn(),
       },
     };
-  } catch (err) {
+  } catch {
     return {
       ok: false,
-      error: err instanceof Error ? err.message : "Invalid PGN.",
+      error: "invalid_pgn",
     };
   }
 }

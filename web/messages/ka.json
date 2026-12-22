@@ -1,0 +1,124 @@
+{
+  "Navbar": {
+    "analysis": "ანალიზი",
+    "play": "თამაში",
+    "puzzles": "ამოცანები",
+    "trainers": "ვარჯიში",
+    "coaches": "მწვრთნელები",
+    "switchToGeorgian": "ქართულზე გადართვა",
+    "switchToEnglish": "ინგლისურზე გადართვა",
+    "themeLight": "ღია",
+    "themeDark": "მუქი",
+    "switchToLightTheme": "ღია თემაზე გადართვა",
+    "switchToDarkTheme": "მუქ თემაზე გადართვა"
+  },
+  "EvalBar": {
+    "evaluation": "შეფასება {score}"
+  },
+  "Analysis": {
+    "evalLabel": "შეფასება:",
+    "depth": "სიღრმე {depth}",
+    "bestLabel": "საუკეთესო:",
+    "flip": "შემობრუნება",
+    "reset": "თავიდან"
+  },
+  "Import": {
+    "fenLabel": "FEN",
+    "loadFen": "FEN-ის ჩატვირთვა",
+    "pgnLabel": "PGN",
+    "pgnPlaceholder": "ჩასვით PGN აქ (მაგ. 1. e4 e5 2. Nf3 Nc6)",
+    "loadPgn": "PGN-ის ჩატვირთვა",
+    "copyPgn": "PGN-ის კოპირება",
+    "copied": "დაკოპირდა!",
+    "copyFailed": "კოპირება ვერ მოხერხდა",
+    "errors": {
+      "empty_fen": "FEN ცარიელია.",
+      "invalid_fen": "არასწორი FEN.",
+      "empty_pgn": "PGN ცარიელია.",
+      "invalid_pgn": "არასწორი PGN."
+    }
+  },
+  "MoveHistory": {
+    "start": "დასაწყისი",
+    "previousMove": "წინა სვლა",
+    "nextMove": "შემდეგი სვლა",
+    "latestMove": "ბოლო სვლა",
+    "ply": "ნახევარსვლა {current}/{total}",
+    "moves": "სვლები",
+    "noMovesYet": "სვლები ჯერ არ არის"
+  },
+  "Tablebase": {
+    "title": "Syzygy ცხრილი",
+    "pieceCount": "{count} ფიგურა",
+    "ineligible": {
+      "too-many-pieces": "ხელმისაწვდომია, როცა დაფაზე 7 ან ნაკლები ფიგურაა.",
+      "castling-rights": "ცხრილის შესამოწმებლად გააუქმეთ როქირების უფლებები.",
+      "invalid": "პოზიცია არ შეესაბამება ცხრილის მოთხოვნებს."
+    },
+    "loading": "Lichess-ის ცხრილის შემოწმება...",
+    "unavailable": "ამ პოზიციისთვის ცხრილი მიუწვდომელია.",
+    "noLegalMoves": "დასაშვები სვლები არ არის.",
+    "checkmated": "დაშამათებულია",
+    "insufficientMaterial": "არასაკმარისი მასალა",
+    "categories": {
+      "win": "მოგება",
+      "maybe-win": "სავარაუდო მოგება",
+      "cursed-win": "დაწყევლილი მოგება",
+      "draw": "ყაიმი",
+      "blessed-loss": "დალოცვილი წაგება",
+      "maybe-loss": "სავარაუდო წაგება",
+      "loss": "წაგება",
+      "unknown": "უცნობი",
+      "checkmate": "შამათი",
+      "stalemate": "პატი"
+    }
+  },
+  "Play": {
+    "title": "თამაში კომპიუტერის წინააღმდეგ",
+    "playAs": "ითამაშეთ როგორც",
+    "colors": {
+      "white": "თეთრები",
+      "random": "შემთხვევითი",
+      "black": "შავები"
+    },
+    "stockfishStrength": "Stockfish-ის სიძლიერე",
+    "levelSummary": "დონე {level} · {tier}",
+    "botBadge": "დონე {level} ({tier}) · {color}",
+    "tiers": {
+      "beginner": "დამწყები",
+      "casual": "მოყვარული",
+      "intermediate": "საშუალო",
+      "advanced": "გამოცდილი",
+      "master": "ოსტატი",
+      "grandmaster": "დიდოსტატი"
+    },
+    "sliderMin": "0 (დამწყები)",
+    "sliderMid": "10",
+    "sliderMax": "20 (GM)",
+    "startGame": "თამაშის დაწყება",
+    "status": {
+      "chooseSetup": "დასაწყებად აირჩიეთ ფერი და სირთულე.",
+      "resignedWhite": "თეთრები დანებდნენ — შავებმა მოიგეს",
+      "resignedBlack": "შავები დანებდნენ — თეთრებმა მოიგეს",
+      "checkmateWhite": "შამათი — თეთრებმა მოიგეს",
+      "checkmateBlack": "შამათი — შავებმა მოიგეს",
+      "stalemate": "ყაიმი — პატი",
+      "threefold": "ყაიმი — სამჯერადი განმეორება",
+      "fiftyMove": "ყაიმი — 50 სვლის წესი",
+      "insufficient": "ყაიმი — არასაკმარისი მასალა",
+      "draw": "ყაიმი",
+      "reviewingHistory": "ისტორიის დათვალიერება — გასაგრძელებლად გადადით ბოლო სვლაზე.",
+      "botThinking": "Stockfish ფიქრობს...",
+      "yourTurn": "თქვენი სვლაა"
+    },
+    "errors": {
+      "no_legal_move": "ძრავამ დასაშვები სვლა ვერ იპოვა."
+    },
+    "flip": "შემობრუნება",
+    "takeback": "უკან დაბრუნება",
+    "resign": "დანებება",
+    "backToLive": "მიმდინარეზე დაბრუნება",
+    "rematch": "რემატჩი",
+    "newSetup": "ახალი პარამეტრები"
+  }
+}

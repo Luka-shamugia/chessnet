@@ -18,6 +18,7 @@ export interface ChessBoardProps {
   movableColor?: "white" | "black" | "both";
   viewOnly?: boolean;
   coordinates?: boolean;
+  animate?: boolean;
   onMove?: (from: Key, to: Key) => boolean | void;
 }
 
@@ -31,12 +32,15 @@ export function ChessBoard({
   movableColor = "both",
   viewOnly = false,
   coordinates = true,
+  animate = true,
   onMove,
 }: ChessBoardProps) {
   const boardRef = useRef<HTMLDivElement | null>(null);
   const apiRef = useRef<Api | null>(null);
   const onMoveRef = useRef(onMove);
   const fenRef = useRef(fen);
+  const isInitialSetRef = useRef(true);
+  const rafRef = useRef<number | null>(null);
 
   useEffect(() => {
     onMoveRef.current = onMove;
@@ -48,6 +52,7 @@ export function ChessBoard({
     if (!el) return;
 
     const api = Chessground(el, {
+      animation: { enabled: false },
       movable: {
         free: false,
         events: {
@@ -62,15 +67,32 @@ export function ChessBoard({
     });
 
     apiRef.current = api;
+    isInitialSetRef.current = true;
 
     return () => {
+      if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
       api.destroy();
       apiRef.current = null;
+      isInitialSetRef.current = true;
     };
   }, []);
 
   useEffect(() => {
-    apiRef.current?.set({
+    const api = apiRef.current;
+    if (!api) return;
+
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+
+    const isInitial = isInitialSetRef.current;
+    const shouldAnimate = animate && !isInitial;
+
+    api.set({
       fen,
       orientation,
       turnColor,
@@ -78,12 +100,29 @@ export function ChessBoard({
       check,
       viewOnly,
       coordinates,
+      animation: { enabled: shouldAnimate },
       movable: {
         free: false,
         color: viewOnly ? undefined : movableColor,
         dests: viewOnly ? new Map() : dests,
       },
     });
+
+    isInitialSetRef.current = false;
+
+    if (!shouldAnimate && animate) {
+      rafRef.current = requestAnimationFrame(() => {
+        rafRef.current = null;
+        apiRef.current?.set({ animation: { enabled: true } });
+      });
+    }
+
+    return () => {
+      if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
+    };
   }, [
     fen,
     orientation,
@@ -94,6 +133,7 @@ export function ChessBoard({
     movableColor,
     viewOnly,
     coordinates,
+    animate,
   ]);
 
   return (
