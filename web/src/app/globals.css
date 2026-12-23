@@ -4,28 +4,72 @@
 
 :root {
   color-scheme: light;
-  --background: #f8faf9;
-  --surface: #f1f4f2;
-  --card: #ffffff;
-  --foreground: #141917;
-  --muted: #4f5b55;
-  --border: #d8dfdb;
-  --accent: #15803d;
-  --accent-hover: #166534;
+  --background: #f6f7f6;
+  --surface: #ffffff;
+  --surface-elevated: #eef1ef;
+  --surface-hover: #e6eae7;
+  --foreground: #111613;
+  --foreground-muted: #525e57;
+  --border: #dde2df;
+  --border-strong: #c4cdc7;
+  --accent: #1b6e44;
+  --accent-hover: #155736;
   --accent-foreground: #ffffff;
+  --success: #166534;
+  --success-subtle: #ebf5ee;
+  --danger: #b42318;
+  --danger-subtle: #fef3f2;
+  --warning: #9a5b08;
+  --warning-subtle: #fdf6e9;
+
+  /* Compatibility aliases */
+  --card: var(--surface);
+  --muted: var(--foreground-muted);
+
+  /* Board palette (warm cream / muted walnut) */
+  --cg-light: #efe0c6;
+  --cg-dark: #b38864;
+  --cg-coord-light: #7c512f;
+  --cg-coord-dark: #fbf2e3;
+  --cg-last-move: rgba(205, 178, 70, 0.36);
+  --cg-selected: rgba(27, 110, 68, 0.34);
+  --cg-move-dest: rgba(27, 110, 68, 0.36);
+  --cg-move-dest-hover: rgba(27, 110, 68, 0.26);
 }
 
 .dark {
   color-scheme: dark;
-  --background: #0f1311;
-  --surface: #151a17;
-  --card: #1b221e;
-  --foreground: #eef2ef;
-  --muted: #98a49d;
-  --border: #2a342e;
-  --accent: #22c55e;
-  --accent-hover: #4ade80;
-  --accent-foreground: #071a0e;
+  --background: #101211;
+  --surface: #171a18;
+  --surface-elevated: #1f2421;
+  --surface-hover: #262c29;
+  --foreground: #eef1ef;
+  --foreground-muted: #96a19a;
+  --border: #262c28;
+  --border-strong: #363f3a;
+  --accent: #34a86e;
+  --accent-hover: #44ba7f;
+  --accent-foreground: #07140d;
+  --success: #4cc38a;
+  --success-subtle: #13261d;
+  --danger: #f2746b;
+  --danger-subtle: #2b1817;
+  --warning: #e5b04f;
+  --warning-subtle: #282113;
+
+  /* Compatibility aliases */
+  --card: var(--surface);
+  --muted: var(--foreground-muted);
+
+  /* Board palette toned slightly for low-fatigue dark sessions */
+  --cg-light: #dec9a8;
+  --cg-dark: #9c7555;
+  --cg-coord-light: #5e3d24;
+  --cg-coord-dark: #f7ecd9;
+  --cg-last-move: rgba(218, 190, 82, 0.32);
+  --cg-selected: rgba(52, 168, 110, 0.36);
+  --cg-move-dest: rgba(16, 48, 30, 0.42);
+  --cg-move-dest-hover: rgba(52, 168, 110, 0.28);
 }
 
 @theme inline {
@@ -35,13 +79,23 @@
 
   --color-background: var(--background);
   --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-surface-hover: var(--surface-hover);
   --color-card: var(--card);
   --color-foreground: var(--foreground);
+  --color-foreground-muted: var(--foreground-muted);
   --color-muted: var(--muted);
   --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
   --color-accent-foreground: var(--accent-foreground);
+  --color-success: var(--success);
+  --color-success-subtle: var(--success-subtle);
+  --color-danger: var(--danger);
+  --color-danger-subtle: var(--danger-subtle);
+  --color-warning: var(--warning);
+  --color-warning-subtle: var(--warning-subtle);
 }
 
 @layer base {
@@ -57,4 +111,106 @@
     font-family: var(--font-sans);
     line-height: 1.6;
   }
+}
+
+/*
+ * Unlayered Chessground overrides with higher specificity than
+ * chessground.base.css / chessground.brown.css so bundle order never matters
+ * while Tailwind v4 preflight stays safely inside @layer base.
+ */
+.cg-wrap cg-board {
+  border-radius: 6px;
+  box-shadow: 0 0 0 1px var(--border-strong);
+  background-color: var(--cg-light);
+  background-image: conic-gradient(
+    var(--cg-dark) 0deg 90deg,
+    var(--cg-light) 90deg 180deg,
+    var(--cg-dark) 180deg 270deg,
+    var(--cg-light) 270deg 360deg
+  );
+  background-size: 25% 25%;
+}
+
+.cg-wrap cg-board square.last-move {
+  background-color: var(--cg-last-move);
+}
+
+.cg-wrap cg-board square.selected {
+  background-color: var(--cg-selected);
+}
+
+.cg-wrap cg-board square.move-dest {
+  background: radial-gradient(
+    var(--cg-move-dest) 20%,
+    transparent 21%
+  );
+}
+
+.cg-wrap cg-board square.oc.move-dest {
+  background: radial-gradient(
+    transparent 0%,
+    transparent 78%,
+    var(--cg-move-dest) 79%
+  );
+}
+
+.cg-wrap cg-board square.move-dest:hover,
+.cg-wrap cg-board square.move-dest.hover {
+  background: var(--cg-move-dest-hover);
+}
+
+.cg-wrap cg-board square.check {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(210, 45, 38, 0.88) 0%,
+    rgba(195, 38, 32, 0.56) 28%,
+    rgba(165, 24, 20, 0) 86%
+  );
+}
+
+/* Custom feedback square hooks for Chessground highlight.custom */
+.cg-wrap cg-board square.cg-square-correct {
+  background-color: color-mix(in srgb, var(--success) 32%, transparent);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--success) 82%, transparent);
+}
+
+.cg-wrap cg-board square.cg-square-wrong {
+  background-color: color-mix(in srgb, var(--danger) 32%, transparent);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--danger) 82%, transparent);
+}
+
+.cg-wrap cg-board square.cg-square-hint {
+  background-color: color-mix(in srgb, var(--warning) 30%, transparent);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--warning) 80%, transparent);
+}
+
+.cg-wrap coords {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  opacity: 1;
+  filter: none;
+}
+
+.cg-wrap coords.files {
+  text-transform: none;
+}
+
+.cg-wrap.orientation-white .ranks :nth-child(odd),
+.cg-wrap.orientation-white .files :nth-child(even),
+.cg-wrap.orientation-black .ranks :nth-child(even),
+.cg-wrap.orientation-black .files :nth-child(odd),
+.cg-wrap coords.squares:nth-of-type(odd) :nth-child(even),
+.cg-wrap coords.squares:nth-of-type(even) :nth-child(odd) {
+  color: var(--cg-coord-light);
+}
+
+.cg-wrap.orientation-white .ranks :nth-child(even),
+.cg-wrap.orientation-white .files :nth-child(odd),
+.cg-wrap.orientation-black .ranks :nth-child(odd),
+.cg-wrap.orientation-black .files :nth-child(even),
+.cg-wrap coords.squares:nth-of-type(odd) :nth-child(odd),
+.cg-wrap coords.squares:nth-of-type(even) :nth-child(even) {
+  color: var(--cg-coord-dark);
 }

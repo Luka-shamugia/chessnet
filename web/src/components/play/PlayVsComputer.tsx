@@ -1,11 +1,22 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  ArrowLeftRight,
+  Flag,
+  RotateCcw,
+  SkipForward,
+  SlidersHorizontal,
+  Undo2,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { Color, Key } from "@lichess-org/chessground/types";
 import { MoveHistory } from "@/components/analysis/MoveHistory";
 import { ChessBoard } from "@/components/board/ChessBoard";
 import { PlaySetup } from "@/components/play/PlaySetup";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { useChessGame } from "@/hooks/useChessGame";
 import { useStockfishPlayer } from "@/hooks/useStockfishPlayer";
 import {
@@ -18,6 +29,7 @@ import {
   type PlayerColorChoice,
 } from "@/lib/chess/bot";
 import { STARTING_FEN, parsePgn, type MoveEntry } from "@/lib/chess/pgn";
+import { cn } from "@/lib/utils";
 
 const PLAY_STORAGE_KEY = "chessnet:play:v1";
 
@@ -329,9 +341,22 @@ export function PlayVsComputer() {
     return t("status.yourTurn");
   })();
 
+  const statusTone = (() => {
+    if (!session || isFinished) {
+      return "border-border bg-surface-elevated text-foreground";
+    }
+    if (isViewingHistory) {
+      return "border-warning/30 bg-warning-subtle text-warning";
+    }
+    if (isBotTurn) {
+      return "border-border bg-surface-elevated text-foreground-muted";
+    }
+    return "border-accent/35 bg-accent/10 text-foreground";
+  })();
+
   return (
-    <section className="mx-auto grid max-w-5xl items-start gap-4 p-4 md:grid-cols-[minmax(0,560px)_1fr]">
-      <div className="self-start">
+    <section className="mx-auto grid w-full max-w-6xl items-start gap-5 px-4 py-4 md:grid-cols-[minmax(0,min(580px,calc(100dvh-9.5rem)))_minmax(320px,1fr)]">
+      <div className="mx-auto w-full max-w-[min(100%,calc(100dvh-10rem))] self-start md:mx-0 md:max-w-none">
         {isRestored ? (
           <ChessBoard
             key={session?.id ?? 0}
@@ -347,84 +372,97 @@ export function PlayVsComputer() {
           />
         ) : (
           <div
-            className="relative aspect-square w-full self-start rounded bg-surface"
+            className="relative aspect-square w-full self-start rounded-md border border-border bg-surface-elevated"
             aria-hidden="true"
           />
         )}
       </div>
 
-      <aside className="flex min-w-0 flex-col gap-3 rounded border p-3 text-sm">
-        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-b pb-2">
-          <strong className="text-sm">{t("title")}</strong>
-          {botConfig && session && (
-            <span className="text-xs tabular-nums opacity-70">
-              {t("botBadge", {
-                level: botConfig.level,
-                tier: t(`tiers.${botConfig.tier}`),
-                color: t(`colors.${session.playerColor}`),
-              })}
-            </span>
-          )}
-        </div>
+      <aside className="flex min-w-0 flex-col gap-3">
+        <Card>
+          <CardHeader>
+            <strong className="text-sm font-semibold text-foreground">
+              {t("title")}
+            </strong>
+            {botConfig && session && (
+              <Badge>
+                {t("botBadge", {
+                  level: botConfig.level,
+                  tier: t(`tiers.${botConfig.tier}`),
+                  color: t(`colors.${session.playerColor}`),
+                })}
+              </Badge>
+            )}
+          </CardHeader>
 
-        <div className="rounded border bg-neutral-50 px-2.5 py-2 text-xs font-medium">
-          {statusText}
-        </div>
-
-        {engineError && (
-          <p
-            role="alert"
-            className="rounded border border-red-400/60 bg-red-50 px-2 py-1 text-xs text-red-700"
-          >
-            {t(`errors.${engineError}`)}
-          </p>
-        )}
-
-        {!session ? (
-          <PlaySetup
-            colorChoice={colorChoice}
-            level={level}
-            onChangeColor={setColorChoice}
-            onChangeLevel={setLevel}
-            onStart={startNewGame}
-          />
-        ) : (
-          <>
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={handleFlip}
-                className="rounded border px-3 py-1 text-xs"
-              >
-                {t("flip")}
-              </button>
-              <button
-                type="button"
-                onClick={handleTakeback}
-                disabled={!canTakeback}
-                className="rounded border px-3 py-1 text-xs disabled:opacity-40"
-              >
-                {t("takeback")}
-              </button>
-              <button
-                type="button"
-                onClick={handleResign}
-                disabled={isFinished}
-                className="rounded border px-3 py-1 text-xs disabled:opacity-40"
-              >
-                {t("resign")}
-              </button>
-              {isViewingHistory && !isFinished && (
-                <button
-                  type="button"
-                  onClick={() => goToPly(moves.length)}
-                  className="rounded border border-neutral-900 bg-neutral-900 px-3 py-1 text-xs text-white"
-                >
-                  {t("backToLive")}
-                </button>
+          <CardContent className="flex flex-col gap-3.5">
+            <div
+              className={cn(
+                "rounded-md border px-3 py-2 text-xs leading-normal font-medium",
+                statusTone,
               )}
+            >
+              {statusText}
             </div>
 
+            {engineError && (
+              <p
+                role="alert"
+                className="rounded-md border border-danger/30 bg-danger-subtle px-2.5 py-1.5 text-xs leading-normal text-danger"
+              >
+                {t(`errors.${engineError}`)}
+              </p>
+            )}
+
+            {!session ? (
+              <PlaySetup
+                colorChoice={colorChoice}
+                level={level}
+                onChangeColor={setColorChoice}
+                onChangeLevel={setLevel}
+                onStart={startNewGame}
+              />
+            ) : (
+              <div className="flex flex-wrap gap-2">
+                <Button variant="secondary" size="compact" onClick={handleFlip}>
+                  <ArrowLeftRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  {t("flip")}
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="compact"
+                  onClick={handleTakeback}
+                  disabled={!canTakeback}
+                >
+                  <Undo2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  {t("takeback")}
+                </Button>
+                <Button
+                  variant="danger"
+                  size="compact"
+                  onClick={handleResign}
+                  disabled={isFinished}
+                >
+                  <Flag className="h-3.5 w-3.5" aria-hidden="true" />
+                  {t("resign")}
+                </Button>
+                {isViewingHistory && !isFinished && (
+                  <Button
+                    variant="primary"
+                    size="compact"
+                    onClick={() => goToPly(moves.length)}
+                  >
+                    <SkipForward className="h-3.5 w-3.5" aria-hidden="true" />
+                    {t("backToLive")}
+                  </Button>
+                )}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {session && (
+          <>
             <MoveHistory
               initialFen={initialFen}
               moves={moves}
@@ -432,22 +470,29 @@ export function PlayVsComputer() {
               onSelectPly={goToPly}
             />
 
-            <div className="flex gap-2 border-t pt-2">
-              <button
-                type="button"
-                onClick={startNewGame}
-                className="flex-1 rounded border border-neutral-900 bg-neutral-900 px-3 py-1.5 text-xs font-medium text-white"
-              >
-                {t("rematch")}
-              </button>
-              <button
-                type="button"
-                onClick={handleChangeSetup}
-                className="flex-1 rounded border px-3 py-1.5 text-xs"
-              >
-                {t("newSetup")}
-              </button>
-            </div>
+            <Card>
+              <CardContent className="flex flex-wrap gap-2 p-3">
+                <Button
+                  variant="primary"
+                  onClick={startNewGame}
+                  className="flex-1"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                  {t("rematch")}
+                </Button>
+                <Button
+                  variant="secondary"
+                  onClick={handleChangeSetup}
+                  className="flex-1"
+                >
+                  <SlidersHorizontal
+                    className="h-3.5 w-3.5"
+                    aria-hidden="true"
+                  />
+                  {t("newSetup")}
+                </Button>
+              </CardContent>
+            </Card>
           </>
         )}
       </aside>

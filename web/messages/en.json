@@ -5,6 +5,7 @@
     "puzzles": "Puzzles",
     "trainers": "Trainers",
     "coaches": "Coaches",
+    "languageSwitcher": "Language",
     "switchToGeorgian": "Switch to Georgian",
     "switchToEnglish": "Switch to English",
     "themeLight": "Light",
@@ -13,24 +14,61 @@
     "switchToDarkTheme": "Switch to dark theme"
   },
   "EvalBar": {
-    "evaluation": "Evaluation {score}"
+    "evaluation": "Evaluation {score}",
+    "engineOff": "Engine off"
   },
   "Analysis": {
     "evalLabel": "Eval:",
     "depth": "d{depth}",
     "bestLabel": "Best:",
     "flip": "Flip",
-    "reset": "Reset"
+    "reset": "Reset",
+    "resizeBoard": "Drag to resize board (double-click to reset)",
+    "engine": {
+      "title": "Stockfish 19",
+      "toggleLabel": "Toggle Stockfish engine (Z)",
+      "off": "Engine off",
+      "offHint": "Press Z to enable",
+      "initializing": "Starting…",
+      "searchingDepth": "D{depth}…",
+      "doneDepth": "D{depth}",
+      "gameOver": "Game over",
+      "linesGroup": "Number of engine lines",
+      "lineCount": "{count} {count, plural, one {line} other {lines}}",
+      "waitingForLines": "Analyzing position…",
+      "noLines": "No legal moves available.",
+      "playLine": "Play {move}"
+    }
+  },
+  "Explorer": {
+    "title": "Opening Explorer",
+    "sourceGroup": "Opening database",
+    "lichess": "Lichess",
+    "masters": "Masters",
+    "expand": "Expand opening explorer",
+    "collapse": "Collapse opening explorer",
+    "moveCol": "Move",
+    "gamesCol": "Games",
+    "resultsCol": "W / D / B",
+    "summaryRow": "Total {games} games: White {white}%, Draw {draws}%, Black {black}%",
+    "moveRowLabel": "{san}: {games} games ({share}%), White {white}%, Draw {draws}%, Black {black}%",
+    "empty": "Out of opening book for this position.",
+    "notConfigured": "Set LICHESS_API_TOKEN in web/.env.local to enable the opening explorer.",
+    "unauthorized": "Lichess API token was rejected. Check LICHESS_API_TOKEN in web/.env.local.",
+    "rateLimited": "Lichess Explorer rate limit reached. Try again shortly.",
+    "unavailable": "Opening explorer is temporarily unavailable."
   },
   "Import": {
     "fenLabel": "FEN",
     "loadFen": "Load FEN",
+    "copyFen": "Copy FEN",
     "pgnLabel": "PGN",
     "pgnPlaceholder": "Paste PGN here (e.g. 1. e4 e5 2. Nf3 Nc6)",
     "loadPgn": "Load PGN",
     "copyPgn": "Copy PGN",
     "copied": "Copied!",
     "copyFailed": "Copy failed",
+    "toggleGroup": "Import or export position",
     "errors": {
       "empty_fen": "FEN is empty.",
       "invalid_fen": "Invalid FEN.",
@@ -45,7 +83,9 @@
     "latestMove": "Latest move",
     "ply": "Ply {current}/{total}",
     "moves": "Moves",
-    "noMovesYet": "No moves yet"
+    "noMovesYet": "No moves yet",
+    "whiteToMove": "White to move",
+    "blackToMove": "Black to move"
   },
   "Tablebase": {
     "title": "Syzygy Tablebase",

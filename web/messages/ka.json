@@ -5,6 +5,7 @@
     "puzzles": "ამოცანები",
     "trainers": "ვარჯიში",
     "coaches": "მწვრთნელები",
+    "languageSwitcher": "ენა",
     "switchToGeorgian": "ქართულზე გადართვა",
     "switchToEnglish": "ინგლისურზე გადართვა",
     "themeLight": "ღია",
@@ -13,24 +14,61 @@
     "switchToDarkTheme": "მუქ თემაზე გადართვა"
   },
   "EvalBar": {
-    "evaluation": "შეფასება {score}"
+    "evaluation": "შეფასება {score}",
+    "engineOff": "ძრავა გამორთულია"
   },
   "Analysis": {
     "evalLabel": "შეფასება:",
     "depth": "სიღრმე {depth}",
     "bestLabel": "საუკეთესო:",
     "flip": "შემობრუნება",
-    "reset": "თავიდან"
+    "reset": "თავიდან",
+    "resizeBoard": "გადაათრიეთ დაფის ზომის შესაცვლელად (ორმაგი დაჭერა — საწყისი)",
+    "engine": {
+      "title": "Stockfish 19",
+      "toggleLabel": "Stockfish ძრავის ჩართვა/გამორთვა (Z)",
+      "off": "ძრავა გამორთულია",
+      "offHint": "ჩასართავად: Z",
+      "initializing": "იტვირთება…",
+      "searchingDepth": "D{depth}…",
+      "doneDepth": "D{depth}",
+      "gameOver": "პარტია დასრულდა",
+      "linesGroup": "ძრავის ვარიანტების რაოდენობა",
+      "lineCount": "{count} ხაზი",
+      "waitingForLines": "პოზიციის ანალიზი…",
+      "noLines": "დასაშვები სვლები არ არის.",
+      "playLine": "ითამაშე {move}"
+    }
+  },
+  "Explorer": {
+    "title": "დებიუტების ბაზა",
+    "sourceGroup": "დებიუტების ბაზა",
+    "lichess": "Lichess",
+    "masters": "ოსტატები",
+    "expand": "დებიუტების ბაზის გაშლა",
+    "collapse": "დებიუტების ბაზის ჩაკეცვა",
+    "moveCol": "სვლა",
+    "gamesCol": "პარტია",
+    "resultsCol": "თ / ყ / შ",
+    "summaryRow": "სულ {games} პარტია: თეთრი {white}%, ყაიმი {draws}%, შავი {black}%",
+    "moveRowLabel": "{san}: {games} პარტია ({share}%), თეთრი {white}%, ყაიმი {draws}%, შავი {black}%",
+    "empty": "ეს პოზიცია დებიუტების ბაზაში არ მოიძებნა.",
+    "notConfigured": "ბაზის ჩასართავად დაამატეთ LICHESS_API_TOKEN ფაილში web/.env.local.",
+    "unauthorized": "Lichess-ის API ტოკენი უარყოფილია. შეამოწმეთ LICHESS_API_TOKEN web/.env.local-ში.",
+    "rateLimited": "Lichess Explorer-ის ლიმიტი ამოიწურა. სცადეთ მოგვიანებით.",
+    "unavailable": "დებიუტების ბაზა დროებით მიუწვდომელია."
   },
   "Import": {
     "fenLabel": "FEN",
     "loadFen": "FEN-ის ჩატვირთვა",
+    "copyFen": "FEN-ის კოპირება",
     "pgnLabel": "PGN",
     "pgnPlaceholder": "ჩასვით PGN აქ (მაგ. 1. e4 e5 2. Nf3 Nc6)",
     "loadPgn": "PGN-ის ჩატვირთვა",
     "copyPgn": "PGN-ის კოპირება",
     "copied": "დაკოპირდა!",
     "copyFailed": "კოპირება ვერ მოხერხდა",
+    "toggleGroup": "პოზიციის შემოტანა ან კოპირება",
     "errors": {
       "empty_fen": "FEN ცარიელია.",
       "invalid_fen": "არასწორი FEN.",
@@ -45,7 +83,9 @@
     "latestMove": "ბოლო სვლა",
     "ply": "ნახევარსვლა {current}/{total}",
     "moves": "სვლები",
-    "noMovesYet": "სვლები ჯერ არ არის"
+    "noMovesYet": "სვლები ჯერ არ არის",
+    "whiteToMove": "თეთრების სვლა",
+    "blackToMove": "შავების სვლა"
   },
   "Tablebase": {
     "title": "Syzygy ცხრილი",

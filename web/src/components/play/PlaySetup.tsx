@@ -1,6 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   BOT_LEVEL_MAX,
   BOT_LEVEL_MIN,
@@ -30,41 +32,43 @@ export function PlaySetup({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1.5">
-        <span className="text-xs font-medium opacity-80">{t("playAs")}</span>
-        <div className="grid grid-cols-3 gap-1.5">
+      <div className="flex flex-col gap-2">
+        <span className="text-xs font-medium text-foreground-muted">
+          {t("playAs")}
+        </span>
+        <div className="flex flex-wrap gap-2">
           {COLOR_OPTIONS.map((option) => {
             const active = colorChoice === option;
             return (
-              <button
+              <Button
                 key={option}
-                type="button"
+                variant={active ? "primary" : "secondary"}
+                size="compact"
                 aria-pressed={active}
                 onClick={() => onChangeColor(option)}
-                className={`rounded border px-2 py-1.5 text-xs font-medium ${
-                  active
-                    ? "border-neutral-900 bg-neutral-900 text-white"
-                    : "hover:bg-neutral-100"
-                }`}
+                className="flex-1"
               >
                 {t(`colors.${option}`)}
-              </button>
+              </Button>
             );
           })}
         </div>
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <div className="flex items-center justify-between text-xs">
-          <label htmlFor="bot-level-slider" className="font-medium opacity-80">
+      <div className="flex flex-col gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <label
+            htmlFor="bot-level-slider"
+            className="font-medium text-foreground-muted"
+          >
             {t("stockfishStrength")}
           </label>
-          <span className="tabular-nums font-semibold">
+          <Badge variant="accent">
             {t("levelSummary", {
               level: config.level,
               tier: t(`tiers.${config.tier}`),
             })}
-          </span>
+          </Badge>
         </div>
         <input
           id="bot-level-slider"
@@ -74,22 +78,18 @@ export function PlaySetup({
           step={1}
           value={config.level}
           onChange={(e) => onChangeLevel(Number(e.target.value))}
-          className="w-full"
+          className="h-2 w-full cursor-pointer accent-accent outline-hidden focus-visible:ring-3 focus-visible:ring-accent/35"
         />
-        <div className="flex justify-between text-[11px] tabular-nums opacity-60">
+        <div className="flex justify-between font-mono text-[11px] tabular-nums text-foreground-muted">
           <span>{t("sliderMin")}</span>
           <span>{t("sliderMid")}</span>
           <span>{t("sliderMax")}</span>
         </div>
       </div>
 
-      <button
-        type="button"
-        onClick={onStart}
-        className="w-full rounded border border-neutral-900 bg-neutral-900 px-3 py-2 text-xs font-semibold text-white hover:bg-neutral-800"
-      >
+      <Button variant="primary" onClick={onStart} className="w-full">
         {t("startGame")}
-      </button>
+      </Button>
     </div>
   );
 }

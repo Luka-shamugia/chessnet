@@ -28,7 +28,17 @@ export function useTablebase(fen: string): TablebaseState {
   const [snapshot, setSnapshot] = useState<TablebaseSnapshot | null>(null);
 
   useEffect(() => {
-    if (!eligible) return;
+    if (!eligible) {
+      let cancelled = false;
+      queueMicrotask(() => {
+        if (!cancelled) {
+          setSnapshot((prev) => (prev === null ? prev : null));
+        }
+      });
+      return () => {
+        cancelled = true;
+      };
+    }
 
     const controller = new AbortController();
     fetchTablebase(fen, controller.signal).then((data) => {

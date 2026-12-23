@@ -1,6 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import type { TablebaseState } from "@/hooks/useTablebase";
 import {
   invertCategory,
@@ -8,6 +10,7 @@ import {
   type TablebaseMove,
   type TablebaseResult,
 } from "@/lib/chess/tablebase";
+import { cn } from "@/lib/utils";
 
 export interface TablebasePanelProps {
   state: TablebaseState;
@@ -21,13 +24,13 @@ function categoryColor(category: TablebaseCategory): string {
     case "win":
     case "maybe-win":
     case "cursed-win":
-      return "text-emerald-700";
+      return "text-success";
     case "loss":
     case "maybe-loss":
     case "blessed-loss":
-      return "text-red-700";
+      return "text-danger";
     default:
-      return "text-neutral-600";
+      return "text-foreground-muted";
   }
 }
 
@@ -46,13 +49,13 @@ function getMoveSummary(
   color: string;
 } {
   if (move.checkmate) {
-    return { label: t("categories.checkmate"), color: "text-emerald-700" };
+    return { label: t("categories.checkmate"), color: "text-success" };
   }
   if (move.stalemate) {
-    return { label: t("categories.stalemate"), color: "text-neutral-600" };
+    return { label: t("categories.stalemate"), color: "text-foreground-muted" };
   }
   if (move.insufficient_material) {
-    return { label: t("categories.draw"), color: "text-neutral-600" };
+    return { label: t("categories.draw"), color: "text-foreground-muted" };
   }
   const cat = invertCategory(move.category);
   return { label: t(`categories.${cat}`), color: categoryColor(cat) };
@@ -66,13 +69,16 @@ function getPositionSummary(
   color: string;
 } {
   if (result.checkmate) {
-    return { label: t("checkmated"), color: "text-red-700" };
+    return { label: t("checkmated"), color: "text-danger" };
   }
   if (result.stalemate) {
-    return { label: t("categories.stalemate"), color: "text-neutral-600" };
+    return { label: t("categories.stalemate"), color: "text-foreground-muted" };
   }
   if (result.insufficient_material) {
-    return { label: t("insufficientMaterial"), color: "text-neutral-600" };
+    return {
+      label: t("insufficientMaterial"),
+      color: "text-foreground-muted",
+    };
   }
   return {
     label: t(`categories.${result.category}`),
@@ -82,6 +88,11 @@ function getPositionSummary(
 
 export function TablebasePanel({ state, onSelectMove }: TablebasePanelProps) {
   const t = useTranslations("Tablebase");
+
+  if (state.status === "ineligible") {
+    return null;
+  }
+
   const summary =
     state.status === "ready" ? getPositionSummary(state.data, t) : null;
   const distance =
@@ -90,36 +101,38 @@ export function TablebasePanel({ state, onSelectMove }: TablebasePanelProps) {
       : "";
 
   return (
-    <div className="rounded border p-2 text-xs">
-      <div className="mb-1 flex items-center justify-between">
-        <span className="font-medium">{t("title")}</span>
-        <span className="tabular-nums opacity-60">
-          {t("pieceCount", { count: state.pieces })}
+    <Card className="shrink-0">
+      <CardHeader className="py-2">
+        <span className="text-xs font-medium text-foreground">
+          {t("title")}
         </span>
-      </div>
+        <Badge>{t("pieceCount", { count: state.pieces })}</Badge>
+      </CardHeader>
 
-      <div className="h-44 overflow-auto">
-        {state.status === "ineligible" && (
-          <p className="opacity-60">{t(`ineligible.${state.reason}`)}</p>
-        )}
-
+      <CardContent className="max-h-44 overflow-y-auto p-3 text-xs">
         {state.status === "loading" && (
-          <p className="opacity-60">{t("loading")}</p>
+          <p className="text-foreground-muted">{t("loading")}</p>
         )}
 
         {state.status === "unavailable" && (
-          <p className="opacity-60">{t("unavailable")}</p>
+          <p className="text-foreground-muted">{t("unavailable")}</p>
         )}
 
         {state.status === "ready" && summary && (
-          <div className="flex flex-col gap-1.5">
-            <div className="flex items-center justify-between border-b pb-1">
-              <strong className={summary.color}>{summary.label}</strong>
-              <span className="tabular-nums opacity-70">{distance}</span>
+          <div className="flex flex-col gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-1.5">
+              <strong className={cn("font-semibold", summary.color)}>
+                {summary.label}
+              </strong>
+              {distance && (
+                <span className="font-mono text-[11px] tabular-nums text-foreground-muted">
+                  {distance}
+                </span>
+              )}
             </div>
 
             {state.data.moves.length === 0 ? (
-              <p className="opacity-60">{t("noLegalMoves")}</p>
+              <p className="text-foreground-muted">{t("noLegalMoves")}</p>
             ) : (
               <div className="flex flex-col gap-1">
                 {state.data.moves.slice(0, MAX_VISIBLE_MOVES).map((move) => {
@@ -136,15 +149,19 @@ export function TablebasePanel({ state, onSelectMove }: TablebasePanelProps) {
                       key={move.uci}
                       type="button"
                       onClick={() => onSelectMove(move.uci)}
-                      className="flex items-center justify-between rounded border px-2 py-1 text-left hover:bg-neutral-100"
+                      className="flex cursor-pointer items-center justify-between gap-2 rounded-md border border-border bg-surface-elevated/60 px-2.5 py-1.5 text-left transition-colors outline-hidden hover:border-border-strong hover:bg-surface-hover focus-visible:ring-3 focus-visible:ring-accent/35"
                     >
-                      <span className="font-medium">{move.san}</span>
+                      <span className="font-mono font-semibold text-foreground">
+                        {move.san}
+                      </span>
                       <span className="flex items-center gap-2 tabular-nums">
-                        <span className={moveSummary.color}>
+                        <span className={cn("font-medium", moveSummary.color)}>
                           {moveSummary.label}
                         </span>
                         {moveDistance && (
-                          <span className="opacity-60">{moveDistance}</span>
+                          <span className="font-mono text-[11px] text-foreground-muted">
+                            {moveDistance}
+                          </span>
                         )}
                       </span>
                     </button>
@@ -154,7 +171,7 @@ export function TablebasePanel({ state, onSelectMove }: TablebasePanelProps) {
             )}
           </div>
         )}
-      </div>
-    </div>
+      </CardContent>
+    </Card>
   );
 }

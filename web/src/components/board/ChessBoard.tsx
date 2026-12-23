@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { Chessground } from "@lichess-org/chessground";
 import type { Api } from "@lichess-org/chessground/api";
+import type { DrawShape } from "@lichess-org/chessground/draw";
 import type { Color, Key } from "@lichess-org/chessground/types";
 import "@lichess-org/chessground/assets/chessground.base.css";
 import "@lichess-org/chessground/assets/chessground.brown.css";
@@ -19,6 +20,7 @@ export interface ChessBoardProps {
   viewOnly?: boolean;
   coordinates?: boolean;
   animate?: boolean;
+  autoShapes?: DrawShape[];
   onMove?: (from: Key, to: Key) => boolean | void;
 }
 
@@ -33,6 +35,7 @@ export function ChessBoard({
   viewOnly = false,
   coordinates = true,
   animate = true,
+  autoShapes,
   onMove,
 }: ChessBoardProps) {
   const boardRef = useRef<HTMLDivElement | null>(null);
@@ -69,7 +72,32 @@ export function ChessBoard({
     apiRef.current = api;
     isInitialSetRef.current = true;
 
+    let lastW = Math.round(el.clientWidth);
+    let lastH = Math.round(el.clientHeight);
+    let resizeRaf: number | null = null;
+
+    const ro = new ResizeObserver((entries) => {
+      const rect = entries[0]?.contentRect;
+      if (!rect) return;
+      const w = Math.round(rect.width);
+      const h = Math.round(rect.height);
+      if (w === 0 || h === 0 || (w === lastW && h === lastH)) return;
+      lastW = w;
+      lastH = h;
+      if (resizeRaf !== null) cancelAnimationFrame(resizeRaf);
+      resizeRaf = requestAnimationFrame(() => {
+        resizeRaf = null;
+        apiRef.current?.redrawAll();
+      });
+    });
+    ro.observe(el);
+
     return () => {
+      ro.disconnect();
+      if (resizeRaf !== null) {
+        cancelAnimationFrame(resizeRaf);
+        resizeRaf = null;
+      }
       if (rafRef.current !== null) {
         cancelAnimationFrame(rafRef.current);
         rafRef.current = null;
@@ -135,6 +163,10 @@ export function ChessBoard({
     coordinates,
     animate,
   ]);
+
+  useEffect(() => {
+    apiRef.current?.setAutoShapes(autoShapes ?? []);
+  }, [autoShapes]);
 
   return (
     <div className="relative aspect-square w-full self-start">
