@@ -8,10 +8,12 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { ClassificationGlyph } from "@/components/board/MoveBadgeOverlay";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import type { MoveEntry } from "@/lib/chess/pgn";
+import type { MoveClassification } from "@/lib/review/types";
 import { cn } from "@/lib/utils";
 
 interface MoveRow {
@@ -64,6 +66,7 @@ export interface MoveHistoryProps {
   currentPly: number;
   onSelectPly: (ply: number) => void;
   showControls?: boolean;
+  classifications?: Map<number, MoveClassification>;
   className?: string;
   scrollClassName?: string;
 }
@@ -74,6 +77,7 @@ export function MoveHistory({
   currentPly,
   onSelectPly,
   showControls = true,
+  classifications,
   className,
   scrollClassName,
 }: MoveHistoryProps) {
@@ -207,13 +211,20 @@ export function MoveHistory({
                         currentPly === row.white.ply ? "step" : undefined
                       }
                       className={cn(
-                        "cursor-pointer truncate rounded-sm px-2 py-0.5 text-left font-mono text-xs leading-snug tabular-nums transition-colors outline-hidden focus-visible:ring-3 focus-visible:ring-accent/35",
+                        "flex cursor-pointer items-center gap-1 rounded-sm px-2 py-0.5 text-left font-mono text-xs leading-snug tabular-nums transition-colors outline-hidden focus-visible:ring-3 focus-visible:ring-accent/35",
                         currentPly === row.white.ply
                           ? "bg-accent font-semibold text-accent-foreground"
                           : "text-foreground hover:bg-surface-hover",
                       )}
                     >
-                      {row.white.san}
+                      <span className="min-w-0 truncate">{row.white.san}</span>
+                      {classifications?.get(row.white.ply) && (
+                        <ClassificationGlyph
+                          classification={classifications.get(row.white.ply)!}
+                          size={13}
+                          className="ml-auto shrink-0"
+                        />
+                      )}
                     </button>
                   ) : (
                     <span className="px-2 py-0.5 font-mono text-xs text-foreground-muted/60">
@@ -232,13 +243,20 @@ export function MoveHistory({
                         currentPly === row.black.ply ? "step" : undefined
                       }
                       className={cn(
-                        "cursor-pointer truncate rounded-sm px-2 py-0.5 text-left font-mono text-xs leading-snug tabular-nums transition-colors outline-hidden focus-visible:ring-3 focus-visible:ring-accent/35",
+                        "flex cursor-pointer items-center gap-1 rounded-sm px-2 py-0.5 text-left font-mono text-xs leading-snug tabular-nums transition-colors outline-hidden focus-visible:ring-3 focus-visible:ring-accent/35",
                         currentPly === row.black.ply
                           ? "bg-accent font-semibold text-accent-foreground"
                           : "text-foreground hover:bg-surface-hover",
                       )}
                     >
-                      {row.black.san}
+                      <span className="min-w-0 truncate">{row.black.san}</span>
+                      {classifications?.get(row.black.ply) && (
+                        <ClassificationGlyph
+                          classification={classifications.get(row.black.ply)!}
+                          size={13}
+                          className="ml-auto shrink-0"
+                        />
+                      )}
                     </button>
                   ) : (
                     <span />

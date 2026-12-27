@@ -21,6 +21,7 @@ export interface ChessBoardProps {
   coordinates?: boolean;
   animate?: boolean;
   autoShapes?: DrawShape[];
+  customSquares?: Map<Key, string>;
   onMove?: (from: Key, to: Key) => boolean | void;
 }
 
@@ -36,6 +37,7 @@ export function ChessBoard({
   coordinates = true,
   animate = true,
   autoShapes,
+  customSquares,
   onMove,
 }: ChessBoardProps) {
   const boardRef = useRef<HTMLDivElement | null>(null);
@@ -128,6 +130,11 @@ export function ChessBoard({
       check,
       viewOnly,
       coordinates,
+      highlight: {
+        lastMove: true,
+        check: true,
+        custom: customSquares ?? new Map(),
+      },
       animation: { enabled: shouldAnimate },
       movable: {
         free: false,
@@ -162,6 +169,7 @@ export function ChessBoard({
     viewOnly,
     coordinates,
     animate,
+    customSquares,
   ]);
 
   useEffect(() => {
